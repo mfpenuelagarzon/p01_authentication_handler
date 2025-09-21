@@ -35,6 +35,37 @@ class AuthController {
             return res.status(409).json(e);
         }
     }
+
+    public async generateToken(req: Request, res: Response) {
+        try {
+            const {
+                name,
+                email,
+                role_id
+            } = req.body;
+            const generatedToken = authService.generateToken({name,email,role_id});
+            const verify = authService.valdateToken(generatedToken);
+            return res.status(200).json({
+                token: generatedToken,
+                refreshToken: '',
+                verify
+            });
+        } catch (e) {
+            console.log('AuthController.query.error::', e);
+            return res.status(409).json(e);
+        }
+    }
+
+    public async validateToken(req: Request, res: Response) {
+        try {
+            const {accessToken, refreshToken} = req.body;
+            const verify = authService.valdateToken(accessToken);
+            return res.status(200).json({verify});
+        } catch (e) {
+            console.log('AuthController.query.error::', e);
+            return res.status(409).json(e);
+        }
+    }
 }
 
 const authController = new AuthController();
